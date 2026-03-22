@@ -30,6 +30,7 @@ from vllm.model_executor.models.interfaces import (
     SupportsRealtime,
 )
 from vllm.model_executor.models.qwen3_asr import (
+    _ASR_TEXT_TAG,
     Qwen3ASRDummyInputsBuilder,
     Qwen3ASRForConditionalGeneration,
     Qwen3ASRMultiModalProcessor,
@@ -190,6 +191,8 @@ class Qwen3ASRRealtimeGeneration(Qwen3ASRForConditionalGeneration, SupportsRealt
         audio_stream: AsyncGenerator[np.ndarray, None],
         input_stream: asyncio.Queue[list[int]],
         model_config: ModelConfig,
+        *,
+        language: str | None = None,
     ) -> AsyncGenerator[PromptType, None]:
         processor = cached_processor_from_config(model_config)
         feature_extractor = processor.feature_extractor
@@ -204,9 +207,17 @@ class Qwen3ASRRealtimeGeneration(Qwen3ASRForConditionalGeneration, SupportsRealt
         )
 
         audio_placeholder = cls.get_placeholder_str("audio", 0)
-        prompt_template = (
-            f"<|im_start|>user\n{audio_placeholder}<|im_end|>\n<|im_start|>assistant\n"
-        )
+        if language:
+            full_lang = cls.supported_languages.get(language, language)
+            prompt_template = (
+                f"<|im_start|>user\n{audio_placeholder}<|im_end|>\n"
+                f"<|im_start|>assistant\nlanguage {full_lang}{_ASR_TEXT_TAG}"
+            )
+        else:
+            prompt_template = (
+                f"<|im_start|>user\n{audio_placeholder}<|im_end|>\n"
+                f"<|im_start|>assistant\n"
+            )
 
         prompt_token_ids = tokenizer.encode(prompt_template)
 

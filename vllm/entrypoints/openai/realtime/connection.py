@@ -49,6 +49,7 @@ class RealtimeConnection:
 
         self._is_connected = False
         self._is_model_validated = False
+        self._language: str | None = None
 
         self._max_audio_filesize_mb = envs.VLLM_MAX_AUDIO_CLIP_FILESIZE_MB
 
@@ -102,7 +103,8 @@ class RealtimeConnection:
         event_type = event.get("type")
         if event_type == "session.update":
             logger.debug("Session updated: %s", event)
-            self._check_model(event["model"])
+            self._check_model(event.get("model"))
+            self._language = event.get("language")
             self._is_model_validated = True
         elif event_type == "input_audio_buffer.append":
             append_event = InputAudioBufferAppend(**event)
@@ -170,7 +172,7 @@ class RealtimeConnection:
 
         # Transform to StreamingInput generator
         streaming_input_gen = self.serving.transcribe_realtime(
-            audio_stream, input_stream
+            audio_stream, input_stream, language=self._language
         )
 
         # Start generation task

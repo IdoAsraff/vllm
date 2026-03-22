@@ -1073,6 +1073,8 @@ class SupportsRealtime(Protocol):
         audio_stream: AsyncGenerator[np.ndarray, None],
         input_stream: asyncio.Queue[list[int]],
         model_config: ModelConfig,
+        *,
+        language: str | None = None,
     ) -> AsyncGenerator[PromptType, None]: ...
 
 

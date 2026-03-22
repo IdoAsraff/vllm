@@ -35,6 +35,7 @@ class SessionUpdate(OpenAIBaseModel):
 
     type: Literal["session.update"] = "session.update"
     model: str | None = None
+    language: str | None = None  # ISO 639-1 code (e.g. "en", "zh")
 
 
 class SessionCreated(OpenAIBaseModel):
